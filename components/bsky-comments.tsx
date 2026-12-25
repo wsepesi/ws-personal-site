@@ -5,59 +5,63 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useState, useEffect } from 'react';
-import {
-  AppBskyFeedDefs,
-  AppBskyFeedPost,
-  type AppBskyFeedGetPostThread,
-} from "@atproto/api";
+
+// Minimal local shapes for the parts of app.bsky.feed.getPostThread rendered here
+type PostView = {
+  uri: string;
+  author: {
+    did: string;
+    handle: string;
+    displayName?: string;
+    avatar?: string;
+  };
+  record: unknown;
+  likeCount?: number;
+  repostCount?: number;
+  replyCount?: number;
+};
+
+type ThreadViewPost = {
+  $type: 'app.bsky.feed.defs#threadViewPost';
+  post: PostView;
+  // Entries may also be blocked/not-found placeholders, so narrow before use
+  replies?: unknown[];
+};
+
+type PostRecord = { $type: 'app.bsky.feed.post'; text: string };
+
+const hasType = (v: unknown, type: string): boolean =>
+  typeof v === 'object' && v !== null && '$type' in v && v.$type === type;
+
+const isThreadViewPost = (v: unknown): v is ThreadViewPost =>
+  hasType(v, 'app.bsky.feed.defs#threadViewPost');
+
+const isPostRecord = (v: unknown): v is PostRecord =>
+  hasType(v, 'app.bsky.feed.post');
+
+// Drop blocked/deleted placeholders before sorting, so they can't skew the order or the visible count
+const rankReplies = (replies: unknown[] = []): ThreadViewPost[] =>
+  replies
+    .filter(isThreadViewPost)
+    .sort((a, b) => (b.post.likeCount ?? 0) - (a.post.likeCount ?? 0));
 
 interface Props {
   url: string;
 }
 
-type Reply = {
-  post: {
-    uri: string;
-    likeCount?: number;
-    repostCount?: number;
-    replyCount?: number,
-  };
-};
-
-type Thread = AppBskyFeedDefs.ThreadViewPost;
-
-
 // Function to fetch the thread data
 interface FetchThreadDataProps {
   uri: string;
-  setThread: React.Dispatch<React.SetStateAction<Thread | null>>;
+  setThread: React.Dispatch<React.SetStateAction<ThreadViewPost | null>>;
   setError: React.Dispatch<React.SetStateAction<string | null>>;
 }
-
-const resolveDid = async (handle: string): Promise<string> => {
-  const res = await fetch(`https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle`, {
-    method: 'GET',
-    headers: {
-      'Accept': 'application/json',
-    },
-    cache: "no-store",
-    body: JSON.stringify({ handle })
-  });
-
-  if (!res.ok) {
-    throw new Error('Failed to resolve handle to DID');
-  }
-
-  const data = await res.json();
-  return data.did;
-};
 
 const convertToAtUri = (url: string): string => {
   let formattedUri = url;
   if (!url.startsWith('at://')) {
     // If it's a bsky.app URL, convert it
     if (url.includes('bsky.app/profile/')) {
-      const match = url.match(/profile\/([\w.]+)\/post\/([\w]+)/);
+      const match = url.match(/profile\/([^/]+)\/post\/(\w+)/);
       if (match) {
         const [, did, postId] = match;
         formattedUri = `at://${did}/app.bsky.feed.post/${postId}`;
@@ -69,12 +73,11 @@ const convertToAtUri = (url: string): string => {
 
 export const CommentSection = ({ url }: Props) => {
   const uri = convertToAtUri(url);
-  console.log(uri)
 
   const [, , did, _, rkey] = uri.split("/");
   const postUrl = `https://bsky.app/profile/${did}/post/${rkey}`;
 
-  const [thread, setThread] = useState<Thread | null>(null);
+  const [thread, setThread] = useState<ThreadViewPost | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(3);
 
@@ -90,7 +93,9 @@ export const CommentSection = ({ url }: Props) => {
     return <p className="text-center">Loading comments...</p>;
   }
 
-  if (!thread.replies || thread.replies.length === 0) {
+  const sortedReplies = rankReplies(thread.replies);
+
+  if (sortedReplies.length === 0) {
     return(
       <>
       <hr className="my-2 bg-black h-[2px]"/>
@@ -113,11 +118,6 @@ export const CommentSection = ({ url }: Props) => {
   const showMore = () => {
     setVisibleCount((prevCount) => prevCount + 5);
   };
-  console.log("thread: ", thread.post);
-
-  const sortedReplies = thread.replies.sort(sortByLikes);
-
-  if (!uri) return <div />;
 
   return (
     <div>
@@ -162,10 +162,9 @@ export const CommentSection = ({ url }: Props) => {
       </p>
       <hr className="mt-2" />
       <div className="mt-2 space-y-8">
-        {sortedReplies.slice(0, visibleCount).map((reply) => {
-          if (!AppBskyFeedDefs.isThreadViewPost(reply)) return null;
-          return <Comment key={reply.post.uri} comment={reply} />;
-        })}
+        {sortedReplies.slice(0, visibleCount).map((reply) => (
+          <Comment key={reply.post.uri} comment={reply} />
+        ))}
         {visibleCount < sortedReplies.length && (
           <button onClick={showMore} className="mt-2 text-sm text-blue-500 underline font-serif">
             Show more comments
@@ -177,11 +176,13 @@ export const CommentSection = ({ url }: Props) => {
 };
 
 
-const Comment = ({ comment }: { comment: AppBskyFeedDefs.ThreadViewPost }) => {
+const Comment = ({ comment }: { comment: ThreadViewPost }) => {
   const author = comment.post.author;
   const avatarClassName = "h-4 w-4 shrink-0 rounded-full bg-gray-300";
 
-  if (!AppBskyFeedPost.isRecord(comment.post.record)) return null;
+  if (!isPostRecord(comment.post.record)) return null;
+
+  const replies = rankReplies(comment.replies);
 
   return (
     <div className="my-4 text-sm">
@@ -211,22 +212,21 @@ const Comment = ({ comment }: { comment: AppBskyFeedDefs.ThreadViewPost }) => {
           target="_blank"
           rel="noreferrer noopener"
         >
-          <p className="text-sm">{(comment.post.record as AppBskyFeedPost.Record).text}</p>
+          <p className="text-sm">{comment.post.record.text}</p>
           <Actions post={comment.post} />
         </Link>
       </div>
-      {comment.replies && comment.replies.length > 0 && (
+      {replies.length > 0 && (
         <div className="border-l-2 border-neutral-600 pl-2">
-          {comment.replies.sort(sortByLikes).map((reply) => {
-            if (!AppBskyFeedDefs.isThreadViewPost(reply)) return null;
-            return <Comment key={reply.post.uri} comment={reply} />;
-          })}
+          {replies.map((reply) => (
+            <Comment key={reply.post.uri} comment={reply} />
+          ))}
         </div>
       )}
     </div>
   );
 };
-const Actions = ({ post }: { post: AppBskyFeedDefs.PostView }) => (
+const Actions = ({ post }: { post: PostView }) => (
   <div className="mt-2 flex w-full max-w-[150px] flex-row items-center justify-between opacity-60">
     <div className="flex flex-row items-center gap-1.5">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="size-4" width="16" height="16">
@@ -254,7 +254,6 @@ const getPostThread = async (uri: string) => {
   const params = new URLSearchParams({ uri });
   const apiUrl = "https://public.api.bsky.app/xrpc/app.bsky.feed.getPostThread?" + params.toString();
   
-  console.log('Fetching thread from:', apiUrl);
   
   try {
     const res = await fetch(apiUrl, {
@@ -275,10 +274,9 @@ const getPostThread = async (uri: string) => {
       throw new Error(`API request failed: ${res.status} ${res.statusText}`);
     }
 
-    const data = (await res.json()) as AppBskyFeedGetPostThread.OutputSchema;
-    console.log('Thread data received:', data);
+    const data = (await res.json()) as { thread: unknown };
 
-    if (!AppBskyFeedDefs.isThreadViewPost(data.thread)) {
+    if (!isThreadViewPost(data.thread)) {
       console.error('Invalid thread data:', data);
       throw new Error("Could not find thread");
     }
@@ -292,22 +290,10 @@ const getPostThread = async (uri: string) => {
 
 const fetchThreadData = async ({ uri, setThread, setError }: FetchThreadDataProps) => {
   try {
-    console.log('Starting thread fetch for URI:', uri);
     const thread = await getPostThread(uri);
     setThread(thread);
   } catch (err) {
     console.error('Error in fetchThreadData:', err);
     setError(err instanceof Error ? err.message : 'Error loading comments');
   }
-};
-
-const sortByLikes = (a: unknown, b: unknown) => {
-  if (
-    !AppBskyFeedDefs.isThreadViewPost(a) ||
-    !AppBskyFeedDefs.isThreadViewPost(b)
-  ) {
-    return 0;
-  }
-  const likes = (t: unknown) => (t as AppBskyFeedDefs.ThreadViewPost).post.likeCount ?? 0;
-  return likes(b) - likes(a);
 };
