@@ -1,3 +1,4 @@
+import 'katex/dist/katex.min.css'
 import { format, parseISO } from 'date-fns'
 import { getPostSlugs, getPostBySlug } from '@/lib/posts'
 import SiteBase from '@/components/SiteBase'
