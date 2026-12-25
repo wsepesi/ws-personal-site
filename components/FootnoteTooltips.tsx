@@ -18,8 +18,7 @@ interface TooltipState {
 
 export function FootnoteTooltips({ children, beforeFootnotes }: FootnoteTooltipsProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const portalTargetRef = useRef<HTMLDivElement | null>(null)
-  const [portalReady, setPortalReady] = useState(false)
+  const [portalTarget, setPortalTarget] = useState<HTMLDivElement | null>(null)
   const [tooltip, setTooltip] = useState<TooltipState>({
     visible: false,
     content: '',
@@ -97,25 +96,21 @@ export function FootnoteTooltips({ children, beforeFootnotes }: FootnoteTooltips
       // No footnotes section - append at the end of the container
       const target = document.createElement('div')
       container.appendChild(target)
-      portalTargetRef.current = target
-      setPortalReady(true)
+      setPortalTarget(target)
       return () => {
         target.remove()
-        portalTargetRef.current = null
-        setPortalReady(false)
+        setPortalTarget(null)
       }
     }
 
     // Insert target div before footnotes
     const target = document.createElement('div')
     footnotesSection.parentNode?.insertBefore(target, footnotesSection)
-    portalTargetRef.current = target
-    setPortalReady(true)
+    setPortalTarget(target)
 
     return () => {
       target.remove()
-      portalTargetRef.current = null
-      setPortalReady(false)
+      setPortalTarget(null)
     }
   }, [beforeFootnotes, children])
 
@@ -211,9 +206,9 @@ export function FootnoteTooltips({ children, beforeFootnotes }: FootnoteTooltips
           />
         </div>
       )}
-      {portalReady && portalTargetRef.current && beforeFootnotes && createPortal(
+      {portalTarget && beforeFootnotes && createPortal(
         beforeFootnotes,
-        portalTargetRef.current
+        portalTarget
       )}
     </div>
   )

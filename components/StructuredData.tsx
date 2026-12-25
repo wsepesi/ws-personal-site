@@ -23,6 +23,7 @@ function getSchema(props: StructuredDataProps) {
         sameAs: [
           'https://twitter.com/wsepesi',
           'https://github.com/wsepesi',
+          'https://www.linkedin.com/in/william-sepesi/',
         ],
         alumniOf: {
           '@type': 'EducationalOrganization',

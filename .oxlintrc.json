@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "nextjs", "jsx-a11y", "import"],
+  "categories": { "correctness": "warn" },
+  "rules": {
+    // The forms use role="status" on a div because <output> can't contain block elements
+    "jsx-a11y/prefer-tag-over-role": "off"
+  },
+  "ignorePatterns": [".next/**", "next-env.d.ts"]
+}
