@@ -1,7 +1,3 @@
-'use client'
-
-import useIsMobile from "@/lib/hooks"
-
 type Position = {
   company: string
   title: string
@@ -49,7 +45,7 @@ const positions: Position[] = [
     dates: "Jan '22 - May '24",
     description: "Led TA efforts for Advanced Machine Learning (SP24), Theory of Machine Learning (FL23-SP24), and Data Science (FL21-FL22).",
     bullets: [
-      "Held office hours, managed team of ~30 TAs for a ~225 student class, reworked curriculum, occassionally lectured; received departmental award for excellence"
+      "Held office hours, managed team of ~30 TAs for a ~225 student class, reworked curriculum, occasionally lectured; received departmental award for excellence"
     ]
   },
   {
@@ -100,8 +96,6 @@ const positions: Position[] = [
 ]
 
 export default function WorkContent() {
-  const isMobile = useIsMobile(640)
-
   return (
     <div className="flex flex-col-reverse sm:flex-row items-center sm:items-start">
       <div className="flex flex-col">
@@ -110,8 +104,8 @@ export default function WorkContent() {
             <div key={position.company + position.title + position.dates}>
               <div className="flex flex-col sm:flex-row sm:items-end">
                 <p className="underline text-xl mt-1">{position.company}</p>
-                <p className="">{!isMobile && position.title && ","} {position.title}</p>
-                <p className="italic">{!isMobile && position.location && ","} {position.dates}, {position.location}</p>
+                <p><span className="hidden sm:inline">,</span> {position.title}</p>
+                <p className="italic"><span className="hidden sm:inline">,</span> {position.dates}, {position.location}</p>
               </div>
               <p>{position.description}</p>
               <ul className="list-disc list-inside pl-2">

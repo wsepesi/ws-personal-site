@@ -32,7 +32,7 @@ export function ScrollProgressBar({ containerRef }: Props) {
   }, [containerRef])
 
   return (
-    <div className="sticky top-0 left-0 right-0 h-1 bg-transparent z-10">
+    <div className="sticky top-0 left-0 right-0 h-1 bg-transparent z-10 print:hidden">
       <div
         className="h-full bg-stone-400 transition-[width] duration-75"
         style={{ width: `${progress * 100}%` }}

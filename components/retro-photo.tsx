@@ -27,7 +27,7 @@ export function RetroPhoto(props: Props) {
           }}
           width={small ? "150" : "300"}
           priority
-          quality={100}
+          quality={90}
           loading="eager"
         />
         <p className="text-center text-sm">{props.alt}</p>

@@ -1,37 +1,26 @@
-import { Metadata } from 'next'
-import {
-  fullName,
-  siteTitle,
-  SITE_URL
-} from "@/lib/content"
-import { lower, lowerAndTrimSpaces } from "@/lib/utils"
+import { fullName, siteTitle } from "@/lib/content"
+import { pageMetadata } from "@/lib/metadata"
+import { lower } from "@/lib/utils"
 
 import Link from "next/link"
 import { RetroPhoto } from "@/components/retro-photo"
 import SiteBase from "@/components/SiteBase"
+import StructuredData from "@/components/StructuredData"
 import cambridge from '@/photos/cambridge.png'
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: siteTitle,
+  socialTitle: siteTitle,
   description: `${fullName} - Machine learning researcher and engineer.`,
+  path: '/',
   keywords: ['William Sepesi', 'machine learning researcher', 'ML engineer', 'reinforcement learning', 'LLMs', 'Microsoft', 'Square', 'Washington University'],
-  openGraph: {
-    title: siteTitle,
-    description: `${fullName} - Machine learning researcher and engineer.`,
-    url: SITE_URL,
-    siteName: siteTitle,
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: siteTitle,
-    description: `${fullName} - Machine learning researcher and engineer.`,
-  },
-}
+})
 
 export default function Home() {
   return (
     <SiteBase title={lower(siteTitle)}>
+      <StructuredData type="person" />
+      <StructuredData type="website" />
       <div className="flex flex-col-reverse md:flex-row">
         <div className="flex-1">
           <p className="font-medium text-xl mt-3 pb-2">Hello. My name is William Sepesi.</p>

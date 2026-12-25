@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Personal website and blog built with Next.js 15, TypeScript, and Tailwind CSS. Features MDX blog posts with math rendering (KaTeX) and Bluesky social integration for comments.
+Personal website and blog built with Next.js 16, TypeScript, and Tailwind CSS. Features MDX blog posts with math rendering (KaTeX) and Bluesky social integration for comments.
 
 ## Commands
 
@@ -12,6 +12,7 @@ Personal website and blog built with Next.js 15, TypeScript, and Tailwind CSS. F
 - `pnpm build` - Build for production
 - `pnpm start` - Start production server
 - `pnpm lint` - Run ESLint
+- `pnpm typecheck` - Type check with `tsc --noEmit`
 
 ## Architecture
 
@@ -26,17 +27,18 @@ Uses Next.js App Router (migrated from Pages Router). Key routes:
 ### Content System
 - **Blog Posts**: MDX files in `posts/` directory
 - **Post Processing**: `lib/posts.ts` handles reading posts with gray-matter for frontmatter parsing
-- **MDX Compilation**: Posts are compiled at runtime using `@mdx-js/mdx` with remark-math, remark-gfm, and rehype-katex plugins
+- **MDX Compilation**: `app/writing/[slug]/page.tsx` compiles posts directly with `@mdx-js/mdx` (remark-math, remark-gfm, rehype-katex, rehype-slug) and defines the custom MDX components. There is no `@next/mdx` setup, so `.mdx` files cannot be imported or used as routes
 - **Frontmatter fields**:
   - `title` (required): Post title
   - `date` (required): Publication date (YYYY-MM-DD format)
   - `short` (required): Boolean - true for reading lists/short posts, false for full articles
+  - `description` (optional): Summary used for page metadata and RSS; falls back to an excerpt of the post
   - `bskyurl` (optional): Bluesky post URL to enable comments
   - `cover` (optional): Cover image filename (stored in `public/covers/`)
 
 ### Key Components
 - `components/SiteBase.tsx` - Main layout wrapper
-- `components/bsky-comments.tsx` - Bluesky comments integration (uses @atproto/api)
+- `components/bsky-comments.tsx` - Bluesky comments integration (fetches the public Bluesky API, with local types rather than `@atproto/api`)
 - `components/subscribe-box.tsx` - Newsletter subscription form
 - `components/TableOfContents.tsx` - Auto-generated TOC for long posts
 - `components/FootnoteTooltips.tsx` - Tooltip display for footnotes

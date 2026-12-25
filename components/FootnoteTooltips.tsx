@@ -194,7 +194,7 @@ export function FootnoteTooltips({ children, beforeFootnotes }: FootnoteTooltips
       {tooltip.visible && (
         <div
           role="tooltip"
-          className="absolute z-50 max-w-xs px-3 py-2 text-sm bg-stone-800 text-white rounded-md shadow-lg pointer-events-none"
+          className="absolute z-50 max-w-xs px-3 py-2 text-sm bg-stone-800 text-white rounded-md shadow-lg pointer-events-none print:hidden"
           style={{
             left: tooltip.x,
             top: tooltip.y,

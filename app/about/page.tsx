@@ -1,20 +1,16 @@
-import { Metadata } from 'next'
 import Link from "next/link"
 import { RetroPhoto } from "@/components/retro-photo"
 import SiteBase from "@/components/SiteBase"
 import bridge from '@/photos/bridge.jpg'
-import { fullName, SITE_URL } from "@/lib/content"
+import { fullName } from "@/lib/content"
+import { pageMetadata } from "@/lib/metadata"
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'About',
   description: `Learn more about ${fullName} - ML researcher and engineer.`,
+  path: '/about',
   keywords: ['William Sepesi about', 'ML researcher background', 'machine learning engineer', 'Microsoft', 'Square', 'Washington University'],
-  openGraph: {
-    title: 'About | William [dot] Computer',
-    description: `Learn more about ${fullName}.`,
-    url: `${SITE_URL}/about`,
-  },
-}
+})
 
 export default function About() {
   return (

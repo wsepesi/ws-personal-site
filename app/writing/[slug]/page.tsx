@@ -1,11 +1,13 @@
 import 'katex/dist/katex.min.css'
 import { format, parseISO } from 'date-fns'
-import { getPostSlugs, getPostBySlug } from '@/lib/posts'
+import { getPostSlugs, getPostBySlug, getPostDescription } from '@/lib/posts'
 import SiteBase from '@/components/SiteBase'
+import StructuredData from '@/components/StructuredData'
 import { CommentSection } from '@/components/bsky-comments'
 import { SubscribeBox } from '@/components/subscribe-box'
 import { FootnoteTooltips } from '@/components/FootnoteTooltips'
 import { SITE_URL } from '@/lib/content'
+import { pageMetadata } from '@/lib/metadata'
 import { Metadata } from 'next'
 import { compile, run } from '@mdx-js/mdx'
 import * as runtime from 'react/jsx-runtime'
@@ -23,6 +25,9 @@ type Props = {
   params: Promise<{ slug: string }>
 }
 
+// Unknown slugs are a 404 instead of an attempt to read a missing file
+export const dynamicParams = false
+
 export async function generateStaticParams() {
   const slugs = getPostSlugs()
   return slugs.map((slug) => ({
@@ -33,31 +38,16 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const post = getPostBySlug(slug)
-  const description = post.content.slice(0, 160).replace(/[#*_`]/g, '').trim() + '...'
 
-  return {
+  return pageMetadata({
     title: post.title,
-    description,
+    socialTitle: post.title,
+    description: getPostDescription(post),
+    path: post.url,
     keywords: ['William Sepesi', 'blog', post.title.toLowerCase(), 'machine learning', 'AI'],
-    openGraph: {
-      title: post.title,
-      description,
-      url: `${SITE_URL}${post.url}`,
-      type: 'article',
-      publishedTime: post.date,
-      ...(post.cover && {
-        images: [{ url: `${SITE_URL}/covers/${post.cover}` }],
-      }),
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: post.title,
-      description,
-      ...(post.cover && {
-        images: [`${SITE_URL}/covers/${post.cover}`],
-      }),
-    },
-  }
+    image: post.cover && `${post.url}/og.jpg`,
+    publishedTime: post.date,
+  })
 }
 
 // Custom MDX components
@@ -171,12 +161,20 @@ export default async function PostPage({ params }: Props) {
 
   return (
     <SiteBase title={post.title} showScrollProgress={!post.short}>
+      <StructuredData
+        type="article"
+        title={post.title}
+        description={getPostDescription(post)}
+        datePublished={post.date}
+        url={`${SITE_URL}${post.url}`}
+        image={post.cover && `${SITE_URL}${post.url}/og.jpg`}
+      />
       <article>
         <time dateTime={post.date} className="text-sm text-slate-600">
           {format(parseISO(post.date), 'LLLL d, yyyy')}
         </time>
         {tocItems.length > 0 && (
-          <div className="mt-2 mb-4 grid md:grid-cols-2 gap-4">
+          <div className="mt-2 mb-4 grid md:grid-cols-2 print:grid-cols-2 gap-4">
             {post.cover && (
               <div className="relative h-full min-h-0 overflow-hidden">
                 <Image
@@ -184,7 +182,7 @@ export default async function PostPage({ params }: Props) {
                   alt={`Cover image for ${post.title}`}
                   fill
                   className="object-cover object-center"
-                  quality={100}
+                  quality={90}
                   priority
                 />
               </div>

@@ -1,119 +1,68 @@
-import { SITE_URL, fullName } from '@/lib/content'
-import Head from 'next/head'
+import { SITE_URL, fullName, siteTitle } from '@/lib/content'
 
-interface PersonSchemaProps {
-  type: 'person'
-}
-
-interface ArticleSchemaProps {
-  type: 'article'
-  title: string
-  description: string
-  datePublished: string
-  dateModified?: string
-  url: string
-}
-
-interface WebSiteSchemaProps {
-  type: 'website'
-}
-
-type StructuredDataProps = PersonSchemaProps | ArticleSchemaProps | WebSiteSchemaProps
-
-const StructuredData: React.FC<StructuredDataProps> = (props) => {
-  let schema: any = {}
-
-  if (props.type === 'person') {
-    schema = {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "name": fullName,
-      "url": SITE_URL,
-      "sameAs": [
-        "https://twitter.com/wsepesi",
-        "https://github.com/wsepesi",
-        "https://www.linkedin.com/in/william-sepesi/"
-      ],
-      "jobTitle": "Machine Learning Researcher and Engineer",
-      "description": "Machine learning researcher and engineer.",
-      "knowsAbout": [
-        "Machine Learning",
-        "Artificial Intelligence",
-        "Reinforcement Learning",
-        "Large Language Models",
-        "Mechanistic Interpretability",
-        "Python",
-        "TypeScript"
-      ],
-      "alumniOf": {
-        "@type": "EducationalOrganization",
-        "name": "Washington University in St. Louis",
-        "sameAs": "https://wustl.edu"
-      },
-      "worksFor": [
-        {
-          "@type": "Organization",
-          "name": "Therap Services"
-        }
-      ]
+type StructuredDataProps =
+  | { type: 'person' }
+  | { type: 'website' }
+  | {
+      type: 'article'
+      title: string
+      description: string
+      datePublished: string
+      url: string
+      image?: string
     }
-  } else if (props.type === 'article') {
-    schema = {
-      "@context": "https://schema.org",
-      "@type": "BlogPosting",
-      "headline": props.title,
-      "description": props.description,
-      "datePublished": props.datePublished,
-      "dateModified": props.dateModified || props.datePublished,
-      "author": {
-        "@type": "Person",
-        "name": fullName,
-        "url": SITE_URL
-      },
-      "publisher": {
-        "@type": "Person",
-        "name": fullName,
-        "url": SITE_URL
-      },
-      "url": props.url,
-      "mainEntityOfPage": {
-        "@type": "WebPage",
-        "@id": props.url
-      }
-    }
-  } else if (props.type === 'website') {
-    schema = {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "William [dot] Computer",
-      "url": SITE_URL,
-      "description": `${fullName}'s personal website - machine learning researcher and engineer.`,
-      "author": { 
-        "@type": "Person",
-        "name": fullName,
-        "url": SITE_URL
-      },
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": {
-          "@type": "EntryPoint",
-          "urlTemplate": `${SITE_URL}/writing?q={search_term_string}`
+
+const author = { '@type': 'Person', name: fullName, url: SITE_URL }
+
+function getSchema(props: StructuredDataProps) {
+  switch (props.type) {
+    case 'person':
+      return {
+        ...author,
+        jobTitle: 'Machine Learning Researcher and Engineer',
+        sameAs: [
+          'https://twitter.com/wsepesi',
+          'https://github.com/wsepesi',
+        ],
+        alumniOf: {
+          '@type': 'EducationalOrganization',
+          name: 'Washington University in St. Louis',
+          sameAs: 'https://wustl.edu',
         },
-        "query-input": "required name=search_term_string"
+        worksFor: { '@type': 'Organization', name: 'Therap Services' },
       }
-    }
+    case 'website':
+      return {
+        '@type': 'WebSite',
+        name: siteTitle,
+        url: SITE_URL,
+        description: `${fullName}'s personal website - machine learning researcher and engineer.`,
+        author,
+      }
+    case 'article':
+      return {
+        '@type': 'BlogPosting',
+        headline: props.title,
+        description: props.description,
+        datePublished: props.datePublished,
+        image: props.image,
+        author,
+        url: props.url,
+        mainEntityOfPage: props.url,
+      }
   }
+}
+
+export default function StructuredData(props: StructuredDataProps) {
+  const schema = { '@context': 'https://schema.org', ...getSchema(props) }
 
   return (
-    <Head>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(schema)
-        }}
-      />
-    </Head>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        // Escape < so post text can't close the script tag
+        __html: JSON.stringify(schema).replace(/</g, '\\u003c'),
+      }}
+    />
   )
 }
-
-export default StructuredData

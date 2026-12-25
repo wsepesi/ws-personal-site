@@ -1,18 +1,13 @@
-import { Metadata } from 'next';
 import SiteBase from '@/components/SiteBase';
 import { ContactForm } from '@/components/contact-form';
-import { SITE_URL } from '@/lib/content';
+import { pageMetadata } from '@/lib/metadata';
 import Link from 'next/link';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Contact',
   description: 'Get in touch with William Sepesi.',
-  openGraph: {
-    title: 'Contact | William [dot] Computer',
-    description: 'Get in touch with William Sepesi.',
-    url: `${SITE_URL}/contact`,
-  },
-};
+  path: '/contact',
+});
 
 export default function ContactPage() {
   return (
@@ -26,7 +21,11 @@ export default function ContactPage() {
           >
             hello@william.computer
           </Link>
-          . You can also use the form below.
+          . You can also use the form below. I also offer{' '}
+          <Link href="/consulting" className="underline hover:italic">
+            consulting services
+          </Link>
+          .
         </p>
         <ContactForm />
       </div>
