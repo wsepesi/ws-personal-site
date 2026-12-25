@@ -3,6 +3,8 @@ const createMDX = require('@next/mdx')
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
 }
 
