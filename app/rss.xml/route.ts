@@ -1,5 +1,10 @@
-import { getAllPosts } from '@/lib/posts'
+import { getAllPosts, getPostDescription } from '@/lib/posts'
 import { SITE_URL, fullName, siteTitle } from '@/lib/content'
+
+export const dynamic = 'force-static'
+
+// A literal ]]> would end the CDATA section early
+const cdata = (text: string) => `<![CDATA[${text.replace(/]]>/g, ']]]]><![CDATA[>')}]]>`
 
 export async function GET() {
   const posts = getAllPosts()
@@ -7,14 +12,13 @@ export async function GET() {
   const rssItemsXml = posts
     .map((post) => {
       const postUrl = `${SITE_URL}${post.url}`
-      const description = post.content.slice(0, 300).replace(/[#*_`]/g, '').trim() + '...'
 
       return `
         <item>
           <guid>${postUrl}</guid>
-          <title><![CDATA[${post.title}]]></title>
+          <title>${cdata(post.title)}</title>
           <link>${postUrl}</link>
-          <description><![CDATA[${description}]]></description>
+          <description>${cdata(getPostDescription(post, 300))}</description>
           <pubDate>${new Date(post.date).toUTCString()}</pubDate>
           <author>hello@william.computer (${fullName})</author>
         </item>
@@ -31,7 +35,7 @@ export async function GET() {
         <language>en</language>
         <managingEditor>hello@william.computer (${fullName})</managingEditor>
         <webMaster>hello@william.computer (${fullName})</webMaster>
-        <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+        <lastBuildDate>${new Date(posts[0].date).toUTCString()}</lastBuildDate>
         <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml"/>
         ${rssItemsXml}
       </channel>

@@ -3,21 +3,15 @@ import Image from "next/image"
 import SiteBase from "@/components/SiteBase"
 import { format, parseISO } from 'date-fns'
 import { getRegularPosts, getShortPosts, type Post } from '@/lib/posts'
-import { fullName, siteTitle, SITE_URL } from "@/lib/content"
-import { Metadata } from 'next'
+import { fullName } from "@/lib/content"
+import { pageMetadata } from "@/lib/metadata"
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Writing',
   description: `Blog posts and reading notes by ${fullName}.`,
+  path: '/writing',
   keywords: ['William Sepesi blog', 'machine learning blog', 'AI research writing', 'ML engineering posts', 'tech insights'],
-  openGraph: {
-    title: 'Writing | William [dot] Computer',
-    description: `Blog posts and reading notes by ${fullName}`,
-    url: `${SITE_URL}/writing`,
-    siteName: siteTitle,
-    type: 'website',
-  },
-}
+})
 
 function PostCard(post: Post) {
   const hasCover = post.cover && !post.short

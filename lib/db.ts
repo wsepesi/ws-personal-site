@@ -1,4 +1,5 @@
 import { Pool } from 'pg';
+import { SUPABASE_CA } from './supabase-ca';
 
 // Strip sslmode from URL to avoid conflict with ssl config object
 const connectionString = process.env.POSTGRES_URL?.replace(/[?&]sslmode=[^&]+/g, (match) =>
@@ -8,7 +9,7 @@ const connectionString = process.env.POSTGRES_URL?.replace(/[?&]sslmode=[^&]+/g,
 const pool = new Pool({
   connectionString,
   ssl: {
-    rejectUnauthorized: false,
+    ca: SUPABASE_CA,
   },
 });
 

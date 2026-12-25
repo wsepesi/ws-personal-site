@@ -1,18 +1,14 @@
-import { Metadata } from 'next'
 import SiteBase from "@/components/SiteBase"
 import Image from "next/image"
-import { fullName, SITE_URL } from "@/lib/content"
+import { fullName } from "@/lib/content"
+import { pageMetadata } from "@/lib/metadata"
 import consultingPhoto from '@/public/covers/consulting.jpg'
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Consulting',
   description: `${fullName} - consulting services.`,
-  openGraph: {
-    title: 'Consulting | William [dot] Computer',
-    description: `${fullName} - consulting services.`,
-    url: `${SITE_URL}/consulting`,
-  },
-}
+  path: '/consulting',
+})
 
 export default function Consulting() {
   return (
@@ -24,7 +20,7 @@ export default function Consulting() {
           </p>
           <br />
           <p>
-            AI is a chaotic field that moves rapidly -- often standard advice flips monthly. I&apos;m engaged with both the academic literature and the engineering best practices of top startups in SF, where I&apos;m based. I can help you navigate this landscape and succeed where others fail.
+            AI is a chaotic field that moves rapidly -- often standard advice flips monthly. I&apos;m engaged with both the academic literature and the engineering best practices of top startups in SF. I can help you navigate this landscape and succeed where others fail.
           </p>
           <br />
           <p>
@@ -59,7 +55,7 @@ export default function Consulting() {
                 alt="Speaking at Therap National Conference"
                 src={consultingPhoto}
                 className="w-full"
-                quality={95}
+                quality={90}
                 priority
               />
               <p className="text-center text-sm mt-3 italic">Speaking at the 2026 Therap National Conference</p>

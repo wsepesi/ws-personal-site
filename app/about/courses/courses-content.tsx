@@ -1,5 +1,3 @@
-'use client'
-
 type Textbook = {
   title: string
   author: string

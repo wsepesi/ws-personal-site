@@ -34,7 +34,6 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "pages/sitemap.xml.js",
     "types/**/*.d.ts",
     ".next/dev/types/**/*.ts"
   ],

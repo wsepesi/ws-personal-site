@@ -1,3 +1,4 @@
+// Next declares these too, but only via the generated next-env.d.ts; this keeps `tsc` working in a fresh checkout
 declare module '*.jpg' {
   const content: {
     src: string;
@@ -46,4 +47,4 @@ declare module '*.svg' {
     blurDataURL?: string;
   };
   export default content;
-} 
+}

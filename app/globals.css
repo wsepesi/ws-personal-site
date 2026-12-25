@@ -1,12 +1,8 @@
 @import 'tailwindcss';
 
-@plugin 'tailwindcss-animate';
-
 @theme {
   --font-text: var(--font-ovo), serif;
   --font-title: var(--font-prata), serif;
-  --font-marker: Permanent Marker, cursive;
-  --font-lightmarker: Covered By Your Grace, normal;
 }
 
 /*
@@ -39,10 +35,6 @@
 
   :root {
       background-color: #efdcb18a;
-      /* background-color: #f5e3b1; */
-      /* background-color: #fffbe7; */
-      /* background-image: url("https://transparenttextures.com/patterns/cream-paper.png"); */
-      /* background-image: url("https://transparenttextures.com/patterns/white-brushed.png"); */
   }
 
   h2 {
@@ -51,7 +43,6 @@
   }
 
   h1 {
-      /* font-family: 'Prata', serif; */
       font-size: 1.875rem;
       color: black
   }
@@ -59,7 +50,6 @@
   p {
     font-family: 'Ovo', serif;
     color: black;
-    /* line-height: 1.6; */
     @media (min-width: 768px) {
       font-size: 1.05rem;
     }
@@ -165,8 +155,8 @@
     background-color: white !important;
   }
 
-  /* Normalize font to Times New Roman 11pt with 1.5 spacing */
-  body, p, li, ul, ol, blockquote, a, span, div {
+  /* Normalize font to Times New Roman 11pt with 1.5 spacing. KaTeX lays out math with its own fonts and sizes */
+  :is(body, p, li, ul, ol, blockquote, a, span, div):not(.katex, .katex *) {
     font-family: "Times New Roman", Times, serif !important;
     font-size: 11pt !important;
     line-height: 1.5 !important;
@@ -190,76 +180,11 @@
     line-height: 1.5 !important;
   }
 
-  /* Hide non-content elements */
-  nav,
-  [data-scroll-progress],
-  .scroll-progress-bar {
+  /* Hide interactive elements (layout and site nav use print: utilities in their components) */
+  [data-subscribe-box],
+  [data-comments] {
     display: none !important;
   }
-
-  /* Override SiteBase layout constraints */
-  /* Main flex container - remove viewport constraints */
-  body > div,
-  #__next > div,
-  main > div {
-    display: block !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    height: auto !important;
-    min-height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-
-  /* Navigation sidebar - hide */
-  .sm\:min-w-\[7vw\],
-  [class*="border-black"][class*="sm:mr-"] {
-    display: none !important;
-  }
-
-  /* Content container - full width, auto height */
-  .sm\:w-\[60vw\],
-  .sm\:h-\[85vh\],
-  [class*="h-[calc"] {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    height: auto !important;
-    min-height: auto !important;
-    max-height: none !important;
-    border: none !important;
-    overflow: visible !important;
-    margin: 0 !important;
-    padding: 1rem !important;
-  }
-
-  /* Scrollable container - make content visible */
-  .overflow-y-auto {
-    overflow: visible !important;
-    height: auto !important;
-  }
-
-  /* Fixed footer - hide */
-  .fixed.bottom-0 {
-    display: none !important;
-  }
-
-  /* Hide interactive elements */
-  /* Subscribe box */
-  form[class*="subscribe"],
-  [class*="SubscribeBox"],
-  article > form {
-    display: none !important;
-  }
-
-  /* Comments section */
-  [class*="CommentSection"],
-  [class*="bsky-comments"] {
-    display: none !important;
-  }
-
-  /* Table of contents - keep visible for print navigation */
-  /* Cover image - keep visible */
 
   /* Page breaks */
   article {

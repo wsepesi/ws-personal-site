@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import matter from 'gray-matter'
+import { excerpt } from './excerpt'
 
 const postsDirectory = path.join(process.cwd(), 'posts')
 
@@ -8,6 +9,7 @@ export type PostFrontmatter = {
   title: string
   date: string
   short: boolean
+  description?: string
   bskyurl?: string
   cover?: string
 }
@@ -49,10 +51,16 @@ export function getPostBySlug(slug: string): Post {
     title: data.title,
     date: dateValue,
     short: data.short,
+    description: data.description,
     bskyurl: data.bskyurl,
     cover: data.cover,
     content,
   }
+}
+
+/** The frontmatter description, or an excerpt of the post if there isn't one */
+export function getPostDescription(post: Post, maxLength = 160): string {
+  return post.description || excerpt(post.content, maxLength)
 }
 
 export function getAllPosts(): Post[] {
