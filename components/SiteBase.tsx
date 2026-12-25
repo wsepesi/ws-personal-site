@@ -1,6 +1,6 @@
 'use client'
 
-import { TEMPLATE, fullName, siteTitle } from "@/lib/content"
+import { TEMPLATE, siteTitle } from "@/lib/content"
 import { lower } from "@/lib/utils"
 
 import Link from "next/link"

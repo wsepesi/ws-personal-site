@@ -11,7 +11,7 @@ Personal website and blog built with Next.js 16, TypeScript, and Tailwind CSS. F
 - `pnpm dev` - Start development server
 - `pnpm build` - Build for production
 - `pnpm start` - Start production server
-- `pnpm lint` - Run ESLint
+- `pnpm lint` - Run Oxlint (config in `.oxlintrc.json`)
 - `pnpm typecheck` - Type check with `tsc --noEmit`
 
 ## Architecture

@@ -1,5 +1,6 @@
 import SiteBase from "@/components/SiteBase"
 import Image from "next/image"
+import Link from "next/link"
 import { fullName } from "@/lib/content"
 import { pageMetadata } from "@/lib/metadata"
 import consultingPhoto from '@/public/covers/consulting.jpg'
@@ -44,7 +45,7 @@ export default function Consulting() {
             <div>
               <h2 className="font-title text-lg pb-2">Get in Touch</h2>
               <p>
-                Interested in working together? Reach out via the <a href="/contact" className="underline hover:italic">contact page</a> or <a href="mailto:hello@william.computer" className="underline hover:italic">email</a>.
+                Interested in working together? Reach out via the <Link href="/contact" className="underline hover:italic">contact page</Link> or <a href="mailto:hello@william.computer" className="underline hover:italic">email</a>.
               </p>
             </div>
           </div>
