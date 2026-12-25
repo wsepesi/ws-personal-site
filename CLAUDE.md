@@ -14,6 +14,8 @@ Personal website and blog built with Next.js 16, TypeScript, and Tailwind CSS. F
 - `pnpm lint` - Run ESLint
 - `pnpm typecheck` - Type check with `tsc --noEmit`
 
+TypeScript is held at 6.0.x because typescript-eslint does not support 7 yet.
+
 ## Architecture
 
 ### App Router Structure
