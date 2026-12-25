@@ -9,7 +9,7 @@ const config = [
       'react-hooks/set-state-in-effect': 'warn',
     },
   },
-  { ignores: ['.next/**', 'node_modules/**', 'next-env.d.ts'] },
+  { ignores: ['.pnpmfile.cjs', '.next/**', 'node_modules/**', 'next-env.d.ts'] },
 ]
 
 export default config
